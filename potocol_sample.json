@@ -1,0 +1,95 @@
+// networking 
+// 1.http  
+// 2.websocket long existing
+// 3/tcp
+
+
+// encryption choice RSA
+//                   keyexchange + aes + iBM
+
+// ingnore the info not belonging to you server
+
+{
+  "type": "single",
+  "from": "alice",
+  "fromserver":"s1",
+  // option "cert":"", prove who are you
+  "to":"bob",
+  "toserver":"s3",
+  "message":""
+},
+
+// public 
+{
+  "type": "group",
+  "from": "alice",
+  "fromserver":"",
+  "to":"public",
+  "message":"" 
+},
+
+
+{
+  "type": "file",
+  "from": "alice",
+  "fromserver":"s1",
+  "to":"bob",
+  "toserver":"s2",
+  "message":""  //base64 // 1MB  max-size
+},
+
+// when ->
+// start up
+// new user login
+// user log out
+
+{
+  "type": "update",
+  "fromserver":"s1",
+//   "commend":"remove",    w2 recommend
+//                              /dont use cover the list
+  "list":{
+    "1":{
+        "name":"alice",
+        "state":"online",
+        "key":"" //public
+    }
+  }
+//
+// key generation  <-> aes key server
+// client end to end
+
+//route table needed
+{
+    "servername":"",
+    "address":"ip",
+}
+
+
+Hey Guys here is a proposed cryptographic system that we could standardise around
+
+Key Exchange:
+Will use a "chat key" to allow for old messages to be view after rotating keys.
+Use ECDH (could use AKE instead) to derive  shared secret.
+Use HKDF to derive a base key from the shared secret.
+Use HKDF with the base key and a counter to generate a chat key, chat key will be 32 bytes.
+Chat key is then used as Key for AES-256 symmetric encryption.
+
+This method is able to be used for one to one chats and group chats.
+This method is also able to be used no matter how we set up our servers.
+Counter will need to be synchronized across devices -Include the counter in encrypted message metadata
+
+Changing the counter can be used to rotate the keys without having to derive another shared secret, saving on computation without compromising security. 
+
+When to rotate keys:
+When adding or removing a member from a group chat.
+After X amount of time to prevent exhaustive key searches - ISM recommends once a year so dont need to implement this.
+
+When to change the counter:
+When removing a group chat member or after X amount of time or when the key is compromised for foward security.
+
+Server Suggestion, not part of our cryptographic system:
+Messages will be encrypted on the user device and routed through our servers to the recipient.
+Once the recipient is online, the message will be sent from our server to the recipient, after acknowledgement of arrival, the message will be deleted from our server/s.
+This design will make us more of a routing service then a messaging service.
+How we do our servers and routing can be worked out later, this is for the cryptographic system only
